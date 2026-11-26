@@ -183,8 +183,8 @@ export default function App() {
         <div className={CONTENT_INSET} style={{ '--artwork-field': theme.cssVars['--card'] }}>
           <Section>
             <ScratchCard
-              date={invitation.weddingDate}
-              time={invitation.weddingTime}
+              date={invitation.receptionDate}
+              time={invitation.receptionTime}
               title={invitation.scratchTitle}
               revealText={invitation.scratchRevealText}
               palette={theme.scratch}
@@ -193,8 +193,8 @@ export default function App() {
 
           <Section>
             <Countdown
-              date={invitation.weddingDate}
-              time={invitation.weddingTime}
+              date={invitation.receptionDate}
+              time={invitation.receptionTime}
               title={invitation.countdownTitle}
             />
           </Section>
@@ -211,7 +211,6 @@ export default function App() {
           </Section>
 
           <VenueSection venue={invitation.venue} buttonLabel={invitation.viewMapsLabel} />
-          <VenueSection venue={invitation.receptionVenue} buttonLabel={invitation.viewMapsLabel} />
         </div>
 
         <div
@@ -224,7 +223,7 @@ export default function App() {
             backgroundSize: '100% auto',
           }}
         >
-          <ClosingSection data={invitation.closing} date={invitation.weddingDate} names={closingNames} />
+          <ClosingSection data={invitation.closing} date={invitation.receptionDate} names={closingNames} />
           <div className="pb-20" aria-hidden />
         </div>
       </div>

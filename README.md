@@ -1,6 +1,6 @@
-# Dr. Obaidullah & Sana Parveen – Wedding Invitation
+# Dr. Obaidullah & Sana Parveen – Walima Reception Invitation
 
-Static React (Vite) site replicating the "Royal Violet" wedding & walima invitation.
+Static React (Vite) site for the Walima reception invitation, using the same Royal Violet layout.
 
 ## Run
 
