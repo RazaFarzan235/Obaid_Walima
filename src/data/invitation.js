@@ -31,7 +31,7 @@ export const invitation = {
   },
 
   welcomeMessage:
-    'We cordially invite you to the Walima reception of Dr. Obaidullah & Sana Parveen. Your gracious presence and prayers will make this blessed celebration truly memorable.',
+    'We cordially invite you to the Walima reception of\nDr. Obaidullah & Sana Parveen. Your gracious presence and prayers will make this blessed celebration truly memorable.',
 
   scratchTitle: 'Scratch to Reveal',
   scratchRevealText: 'Celebrate with us',
