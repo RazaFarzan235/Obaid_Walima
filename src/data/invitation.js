@@ -14,6 +14,8 @@ export const invitation = {
 
   // "In loving memory" card shown right after the opening page. Leave `residence` empty to hide the "Resi:" line.
   family: {
+    bismillahArabic: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+    bismillahEnglish: 'In the name of Allah,\nthe Most Gracious, the Most Merciful',
     memoryTitle: 'In Loving Memory Of',
     memoryNames: '(Late) Mr. Abdul Rauf Sahab\n& Mr. & Mrs. Abdullah Shaikh',
     groom: {
@@ -29,7 +31,7 @@ export const invitation = {
   },
 
   welcomeMessage:
-    'In the name of Allah, the Most Gracious, the Most Merciful.\n\nWe cordially invite you to the Walima reception of Dr. Obaidullah & Sana Parveen. Your gracious presence and prayers will make this blessed celebration truly memorable.',
+    'We cordially invite you to the Walima reception of Dr. Obaidullah & Sana Parveen. Your gracious presence and prayers will make this blessed celebration truly memorable.',
 
   scratchTitle: 'Scratch to Reveal',
   scratchRevealText: 'Celebrate with us',
@@ -47,10 +49,10 @@ export const invitation = {
     reference: 'Surah Al-Furqan 25:74',
   },
 
-  programTitle: 'Reception',
+  programTitle: 'Reception / Walima',
   dayProgram: [
     {
-      name: 'Reception',
+      name: 'Reception / Walima',
       dateTime: '2026-12-29T19:00',
       description:
         '7:00 PM onwards\nSona Lawn, Plot No. 340, Waman Tukaram Patil Marg, next to Bank of Maharashtra, Shivneri Nagar, Govandi / Chembur, Mumbai, Maharashtra 400088',
@@ -58,7 +60,7 @@ export const invitation = {
   ],
 
   venue: {
-    title: 'Reception Venue',
+    title: 'Reception / Walima Venue',
     name: 'Sona Lawn',
     address:
       'Plot No. 340, Waman Tukaram Patil Marg, next to Bank of Maharashtra, Shivneri Nagar, Govandi / Chembur, Mumbai, Maharashtra 400088',

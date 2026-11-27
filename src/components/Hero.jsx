@@ -7,6 +7,51 @@ import { media } from '../data/invitation';
 /** Seconds after "Tap to open" before the names fade in (the envelope animation runs ~6s). */
 const TEXT_REVEAL_DELAY_MS = 6000;
 
+const OPENING_SPARKS = [
+  { left: '14%', top: '24%', delay: 0.02, size: 8 },
+  { left: '24%', top: '40%', delay: 0.16, size: 6 },
+  { left: '48%', top: '16%', delay: 0, size: 9 },
+  { left: '72%', top: '22%', delay: 0.08, size: 8 },
+  { left: '84%', top: '38%', delay: 0.18, size: 6 },
+  { left: '34%', top: '58%', delay: 0.22, size: 6 },
+  { left: '64%', top: '54%', delay: 0.12, size: 7 },
+];
+
+/** Soft gold bloom and a few rising sparks, played once as the envelope opens. */
+function OpeningGlow() {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20" aria-hidden="true">
+      <motion.div
+        className="absolute inset-0"
+        initial={{ opacity: 0.72 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 1.4, ease: 'easeOut' }}
+        style={{
+          background:
+            'radial-gradient(ellipse at 50% 46%, rgba(255,250,240,0.82) 0%, rgba(201,176,122,0.32) 26%, rgba(255,250,240,0) 62%)',
+        }}
+      />
+      {OPENING_SPARKS.map((spark) => (
+        <motion.span
+          key={`${spark.left}-${spark.top}`}
+          className="absolute block rounded-full"
+          style={{
+            left: spark.left,
+            top: spark.top,
+            width: spark.size,
+            height: spark.size,
+            background: '#f8f3e6',
+            boxShadow: '0 0 10px 2px rgba(232, 210, 150, 0.95)',
+          }}
+          initial={{ opacity: 0, y: 8, scale: 0.3 }}
+          animate={{ opacity: [0, 1, 0], y: -42, scale: [0.3, 1, 0.5] }}
+          transition={{ duration: 1.55, delay: spark.delay, ease: 'easeOut' }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function SubText({ children }) {
   if (!children) return null;
   return (
@@ -31,17 +76,34 @@ export default function Hero({ data, opened, onOpen }) {
     return () => window.clearTimeout(id);
   }, [opened]);
 
-  const open = async () => {
+  const open = () => {
     const video = videoRef.current;
     if (!video || opened) return;
-    try {
-      video.muted = true; // the invitation music is a separate <audio>, so the video itself stays silent
-      video.playsInline = true;
-      await video.play();
-      onOpen();
-    } catch {
-      // Autoplay refused; the guest can simply tap again.
-    }
+    // Open on the first tap. Waiting for video.play() used to swallow that tap when
+    // the clip was not ready yet, so the envelope only opened on the second click.
+    video.muted = true; // the invitation music is a separate <audio>, so the video itself stays silent
+    video.playsInline = true;
+    onOpen();
+
+    const play = () => {
+      try {
+        const pending = video.play();
+        if (pending && typeof pending.catch === 'function') {
+          pending.catch(() => {
+            video.addEventListener(
+              'canplay',
+              () => {
+                video.play().catch(() => {});
+              },
+              { once: true },
+            );
+          });
+        }
+      } catch {
+        // The envelope is already open; the poster stays until a frame can play.
+      }
+    };
+    play();
   };
 
   const textStyle = { color: 'var(--opening-text)', textShadow: 'var(--opening-shadow)' };
@@ -51,37 +113,52 @@ export default function Hero({ data, opened, onOpen }) {
       className="relative min-h-screen w-full overflow-hidden flex items-center justify-center"
       style={{ backgroundColor: theme.heroBg }}
     >
-      <video
-        ref={videoRef}
-        src={media.heroVideo}
-        poster={media.heroPoster}
-        className="absolute inset-0 h-full w-full cursor-pointer object-cover"
-        playsInline
-        muted
-        preload="auto"
-        controls={false}
-        disablePictureInPicture
-        controlsList="nodownload noplaybackrate noremoteplayback nofullscreen"
-        tabIndex={0}
-        aria-label="Tap to open the invitation"
-        onContextMenu={(e) => e.preventDefault()}
-        onClick={open}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && open()}
-        onPlaying={() => setPlaying(true)}
-        onEnded={() => videoRef.current?.pause()}
-      />
+      <motion.div
+        className="absolute inset-0"
+        initial={false}
+        animate={{ scale: opened ? 1 : 1.045 }}
+        transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <video
+          ref={videoRef}
+          src={media.heroVideo}
+          poster={media.heroPoster}
+          className="absolute inset-0 h-full w-full object-cover"
+          playsInline
+          muted
+          preload="auto"
+          controls={false}
+          disablePictureInPicture
+          controlsList="nodownload noplaybackrate noremoteplayback nofullscreen"
+          onContextMenu={(e) => e.preventDefault()}
+          onPlaying={() => setPlaying(true)}
+          onEnded={() => videoRef.current?.pause()}
+        />
 
-      {/* Keeps the poster visible until the first frame is actually playing (avoids a black flash on mobile). */}
-      {!playing && (
-        <img
-          src={media.heroPoster}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="absolute inset-0 h-full w-full object-cover pointer-events-none select-none"
-          style={{ zIndex: 1 }}
+        {/* Keeps the poster visible until the first frame is actually playing (avoids a black flash on mobile). */}
+        {!playing && (
+          <img
+            src={media.heroPoster}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className="absolute inset-0 h-full w-full object-cover pointer-events-none select-none"
+            style={{ zIndex: 1 }}
+          />
+        )}
+      </motion.div>
+
+      {/* A real button so the first tap opens the envelope, instead of only focusing the video. */}
+      {!opened && (
+        <button
+          type="button"
+          className="absolute inset-0 z-20 cursor-pointer border-0 bg-transparent p-0"
+          aria-label="Tap to open the invitation"
+          onClick={open}
         />
       )}
+
+      <AnimatePresence>{opened && <OpeningGlow />}</AnimatePresence>
 
       <motion.div
         className="relative -top-16 md:-top-20 z-10 flex w-full flex-col items-center justify-center px-6 text-center pointer-events-none"
